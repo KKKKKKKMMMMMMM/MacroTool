@@ -1,0 +1,502 @@
+﻿<Window x:Class="WPFHan.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:WPFHan" d:DataContext="{d:DesignInstance Type=local:MainWindowViewModel}"
+        mc:Ignorable="d"
+        WindowStyle="SingleBorderWindow" ResizeMode="CanResize"        
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="Macro Helper" Width="800" Height="720">
+
+    <Window.Resources>
+        <Style x:Key="CustomCheckBoxStyle"
+           TargetType="CheckBox">
+            <Setter Property="Foreground" Value="Black"/>
+
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal"
+                                VerticalAlignment="Center">
+
+                            <!-- 체크 박스 -->
+                            <Border x:Name="Box"
+                                Width="15"
+                                Height="15"
+                                BorderBrush="#174d8a"
+                                BorderThickness="1"
+                                Background="Transparent"
+                                Margin="0" CornerRadius="2">
+
+                                <!-- ✔ 표시 -->
+                                <Viewbox Stretch="Uniform" Margin="2">
+                                    <Path x:Name="CheckMark"
+                                  Data="M 2 9 L 7 14 L 16 3"
+                                  Stroke="Black"
+                                  StrokeThickness="3"
+                                  Visibility="Collapsed"/>
+                                </Viewbox>
+                            </Border>
+
+                            <!-- 텍스트 -->
+                            <TextBlock x:Name="Txt" Text="{TemplateBinding Content}" VerticalAlignment="Center" Padding="5,0"/>
+                        </StackPanel>
+
+                        <ControlTemplate.Triggers>
+
+                            <!-- 체크 ON -->
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="CheckMark"
+                                    Property="Visibility"
+                                    Value="Visible"/>
+                                <Setter TargetName="CheckMark"
+                                    Property="Stroke"
+                                    Value="White"/>
+                                <Setter TargetName="Box"
+                                    Property="Background"
+                                    Value="#174d8a"/>
+                            </Trigger>
+
+                            <!-- 체크 OFF -->
+                            <Trigger Property="IsChecked" Value="False">
+                                <Setter TargetName="CheckMark"
+                                    Property="Visibility"
+                                    Value="Collapsed"/>
+                            </Trigger>
+
+                            <!-- 비활성화 -->
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Box"
+                                    Property="Opacity"
+                                    Value="0.4"/>
+                                <Setter TargetName="Txt"
+                                    Property="Opacity"
+                                    Value="0.4"/>
+                            </Trigger>
+
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="GridViewColumnHeader">
+            <Setter Property="Background" Value="#134073"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Padding" Value="4,0"/>
+
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="GridViewColumnHeader">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="#134073"
+                                BorderThickness="0,0,1,1"   
+                                SnapsToDevicePixels="True">
+
+                            <Grid ClipToBounds="True">
+                                <!-- 헤더 텍스트 -->
+                                <ContentPresenter
+                            Margin="4,0,8,0"
+                            VerticalAlignment="Center"
+                            HorizontalAlignment="Left"
+                            RecognizesAccessKey="True"/>
+
+                                <!-- 리사이즈 그리퍼 -->
+                                <Thumb x:Name="PART_HeaderGripper"
+                                       HorizontalAlignment="Right"
+                                       Width="6"
+                                       Background="Transparent"
+                                       Cursor="SizeWE"/>
+                            </Grid>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 
+        <Style x:Key="ListViewItemStyle"
+           TargetType="ListViewItem">
+            <Setter Property="Height" Value="35"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="Black"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListViewItem">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}">
+                            <GridViewRowPresenter
+                                Content="{TemplateBinding Content}"
+                                Columns="{TemplateBinding GridView.ColumnCollection}"
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#dce8f5"/>
+                            </Trigger>
+
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#8da9c4"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        -->
+
+        <Style x:Key="TopButtonStyle"
+           TargetType="Button">
+            <Setter Property="Foreground" Value="#134073"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="White"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Padding" Value="6,1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="Red"/>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Foreground" Value="Gray"/>
+                    <Setter Property="Opacity" Value="0.4"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style TargetType="ScrollBar">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Grid Background="Transparent">
+                            <Track Name="PART_Track">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Opacity="0"/>
+                                </Track.DecreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Background="#808080"/>
+                                </Track.Thumb>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Opacity="0"/>
+                                </Track.IncreaseRepeatButton>
+                            </Track>
+                        </Grid>
+
+                        <ControlTemplate.Triggers>
+                            <!-- 가로 스크롤 -->
+                            <Trigger Property="Orientation" Value="Horizontal">
+                                <Setter TargetName="PART_Track" Property="Height" Value="8"/>
+                                <Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="False"/>
+                            </Trigger>
+
+                            <!-- 세로 스크롤 -->
+                            <Trigger Property="Orientation" Value="Vertical">
+                                <Setter TargetName="PART_Track" Property="Width" Value="8"/>
+                                <Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="True"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        
+        <Style TargetType="Thumb">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Thumb">
+                        <Border BorderThickness="1" BorderBrush="#808080" Background="White"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="TitleButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="{x:Null}"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#3E3E42"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="CloseButtonStyle" TargetType="Button" BasedOn="{StaticResource TitleButtonStyle}">
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="Red"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+
+
+        <local:CellRuleConverter x:Key="CellRuleConverter"/>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="50"/>
+            <RowDefinition Height="150*"/>
+            <RowDefinition Height="100*"/>
+            <RowDefinition Height="320*"/>
+            <RowDefinition Height="50"/>
+        </Grid.RowDefinitions>
+
+        <!-- Tab : Top Button -->
+        <Border  Grid.Row="0" >
+            <Grid>
+                <Border Height="0.5" VerticalAlignment="Top" Background="#134073" Margin="0"/>
+                <StackPanel Orientation="Horizontal" Margin="15,1">
+                    <Button Click="OnSelectExcelClick" Style="{StaticResource TopButtonStyle}">
+                        <StackPanel Orientation ="Horizontal">
+                            <Image Source="/Images/icon.png" Width="15" Height="15" />
+                            <TextBlock Text="파일 열기" Margin="5,0"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Click="OpenOptionSetting" Style="{StaticResource TopButtonStyle}">
+                        <StackPanel Orientation ="Horizontal">
+                            <Image Source="/Images/icon.png" Width="15" Height="15" />
+                            <TextBlock Text="설정" Margin="5,0"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource TopButtonStyle}" IsEnabled="False">
+                        <StackPanel Orientation ="Horizontal">
+                            <Image Source="/Images/icon.png" Width="15" Height="15" />
+                            <TextBlock Text="지원 및 문의" Margin="5,0"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource TopButtonStyle}" IsEnabled="False">
+                        <StackPanel Orientation ="Horizontal">
+                            <Image Source="/Images/icon.png" Width="15" Height="15" />
+                            <TextBlock Text="도움말" Margin="5,0"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+                <Border Height="0.2" VerticalAlignment="Bottom" Background="#134073" Margin="0"/>
+            </Grid>
+        </Border>
+
+        <!-- Tab : Item Detail -->
+        <Border Grid.Row="1" Margin="15,10">
+            <DataGrid ItemsSource="{Binding DetailItems}" AutoGenerateColumns="False" HeadersVisibility="None" GridLinesVisibility="Horizontal"
+                          IsReadOnly="True" CanUserAddRows="False" ScrollViewer.CanContentScroll="False" Background="Transparent" BorderThickness="0">
+                <DataGrid.RowStyle>
+                    <Style TargetType="DataGridRow">
+                        <Setter Property="IsHitTestVisible" Value="False"/>
+                        <Setter Property="Focusable" Value="False"/>
+                    </Style>
+                </DataGrid.RowStyle>
+
+                <DataGrid.Columns>
+                    <DataGridTextColumn Binding="{Binding Name}" Width="150">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Background" Value="#e6e6e6"/>
+                                <Setter Property="FontWeight" Value="Bold"/>
+                                <Setter Property="Padding" Value="5,0"/>
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn Binding="{Binding Value}" Width="*"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <!-- Tab : FieldItem -->
+        <Border Grid.Row="2" Margin="15,0">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" CanContentScroll="False">
+                <ItemsControl ItemsSource="{Binding FieldItems}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <local:FieldItem Title="{Binding Title}" Info="{Binding Info}" Width="125"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <!-- 디자인 확인용
+                    <local:FieldItem Title="F : 수령자명" Info="박경애"/>
+                    <local:FieldItem Title="D : 도로명(검색주소)" Info="시흥시 배곧3로 27-8"/>
+                    <local:FieldItem Title="S : 상세주소 + 연락처" Info="809동 1901호 배송문의"/>
+                    <local:FieldItem Title="A : 고객님 배송메모" Info="문 앞에 놓아주세요"/>
+                    <local:FieldItem Title="T : 상세주소 + 배송메모" Info="809동 1901호 문 앞에 놓아주세요"/>
+                    <local:FieldItem Title="R : 고객님 연락처" Info="배송문의는01000000000"/>
+                        -->
+            </ScrollViewer>
+        </Border>
+
+        <!-- Tab3 : CheckBox, DataGrid -->
+        <Border Grid.Row="3" Padding="15,5">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="30"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <!-- Tab : CheckBox -->
+                <Grid Grid.Row="0" VerticalAlignment="Center">
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" CanContentScroll="False">
+                        <ItemsControl ItemsSource="{Binding CheckBoxItems}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel Orientation="Horizontal"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <CheckBox Content="{Binding Text}" IsChecked="{Binding IsChecked}" Style="{StaticResource CustomCheckBoxStyle}"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+
+                <!-- Tab : DataGrid -->
+                <Grid Grid.Row="1" Margin="0,5">
+                    <Border BorderBrush="#134073" BorderThickness="1">
+                        <DataGrid x:Name="dataGrid"
+                                  Background="Transparent"
+                                  ItemsSource="{Binding Rows}"
+                                  SelectedItem="{Binding SelectedRow}"
+                                  SelectionMode="Single"
+                                  AutoGenerateColumns="False"
+                                  GridLinesVisibility="None"
+                                  HeadersVisibility="Column"
+                                  IsReadOnly="True"
+                                  RowHeight="30">
+
+                            <DataGrid.ColumnHeaderStyle>
+                                <Style TargetType="DataGridColumnHeader">
+                                    <Setter Property="Background" Value="#174d8a"/>
+                                    <Setter Property="Foreground" Value="White"/>
+                                    <Setter Property="BorderBrush" Value="#CFCFCF"/>
+                                    <Setter Property="BorderThickness" Value="0,0,1,1"/>
+                                    <Setter Property="Padding" Value="6,3"/>
+                                    <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                                </Style>
+                            </DataGrid.ColumnHeaderStyle>
+
+                            <DataGrid.RowStyle>
+                                <Style TargetType="DataGridRow">
+                                    <Style.Resources>
+                                        <local:RowBackgroundConverter x:Key="RowBackgroundConverter"/>
+                                    </Style.Resources>
+
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="DataGridRow">
+                                                <Border>
+                                                    <Border.Background>
+                                                        <MultiBinding Converter="{StaticResource RowBackgroundConverter}">
+                                                            <Binding Path="IsChecked"/>
+                                                            <Binding Path="IsSelected" RelativeSource="{RelativeSource TemplatedParent}"/>
+                                                        </MultiBinding>
+                                                    </Border.Background>
+                                                    <DataGridCellsPresenter/>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </DataGrid.RowStyle>
+
+                            <DataGrid.CellStyle>
+                                <Style TargetType="DataGridCell">
+                                    <Setter Property="Foreground">
+                                        <Setter.Value>
+                                            <MultiBinding Converter="{StaticResource CellRuleConverter}">
+                                                <!-- Row -->
+                                                <Binding />
+                                                <!-- ⭐ TextBlock.Tag (진짜 컬럼명) -->
+                                                <Binding Path="Content.Tag" RelativeSource="{RelativeSource Self}"/>
+                                                <!-- Rules -->
+                                                <Binding Path="DataContext.CellRules" RelativeSource="{RelativeSource AncestorType=DataGrid}"/>
+                                            </MultiBinding>
+                                        </Setter.Value>
+
+                                    </Setter>
+                                    <Setter Property="BorderThickness" Value="0"/>
+                                    <Setter Property="Padding" Value="6,2"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=DataGridRow}}" Value="True">
+                                            <Setter Property="Foreground" Value="White"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </DataGrid.CellStyle>
+
+                            <DataGrid.Resources>
+                                <!-- 선택 시 파란색 제거 -->
+                                <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="Transparent"/>
+                                <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="Transparent"/>
+
+                                <!-- 선택된 글자색도 원래대로 -->
+                                <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="Black"/>
+                            </DataGrid.Resources>
+                        </DataGrid>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- Tab : Bottom, Macro -->
+        <Border Grid.Row="4" Margin="15,0">
+            <Grid>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Width="150">
+                    <Button Click="OnSelectExcelClick" Style="{StaticResource TopButtonStyle}">
+                        <StackPanel Orientation="Horizontal" Margin="5,0">
+                            <Image Source="/Images/icon.png" Width="15" Height="15" HorizontalAlignment="Left" />
+                            <TextBlock Text="{Binding LinkText, Mode=TwoWay}" FontWeight="Bold" TextDecorations="Underline" Margin="5,0"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <ToggleButton x:Name="ToggleMacro" Width="130" Height="25" IsChecked="{Binding IsEnabledMacro, Mode=TwoWay}">
+                        <ToggleButton.Template>
+                            <ControlTemplate TargetType="ToggleButton">
+                                <Border x:Name="Bd" Background="Transparent" CornerRadius="4">
+                                    <TextBlock x:Name="Txt" Text="매크로 비활성화중" Foreground="#134073" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Txt" Property="Foreground" Value="Red"/>
+                                    </Trigger>
+
+                                    <Trigger Property="IsChecked" Value="True">
+                                        <Setter TargetName="Bd" Property="Background" Value="Red"/>
+                                        <Setter TargetName="Txt" Property="Foreground" Value="White"/>
+                                        <Setter TargetName="Txt" Property="Text" Value="매크로 모드 활성중"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </ToggleButton.Template>
+                    </ToggleButton>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+    </Grid>
+</Window>

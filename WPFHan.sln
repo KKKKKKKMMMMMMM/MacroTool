@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 16
+VisualStudioVersion = 16.0.31624.102
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WPFHan", "WPFHan.csproj", "{0FA722D4-E064-4881-AFC5-3AE5F9FA0E0E}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{0FA722D4-E064-4881-AFC5-3AE5F9FA0E0E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0FA722D4-E064-4881-AFC5-3AE5F9FA0E0E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0FA722D4-E064-4881-AFC5-3AE5F9FA0E0E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0FA722D4-E064-4881-AFC5-3AE5F9FA0E0E}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {26191F20-AD65-4910-AEEB-53C7FDB11C0A}
+	EndGlobalSection
+EndGlobal
